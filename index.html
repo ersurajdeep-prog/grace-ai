@@ -467,6 +467,7 @@ BOUNDARIES:
 
   // ── State ─────────────────────────────────────────
   let history     = [];   // full conversation for API
+  let userEmail = localStorage.getItem("userEmail") || "";
   let msgCount    = 0;
   let busy        = false;
   let sessionDone = false;
@@ -493,6 +494,14 @@ What brings you here today?`;
     if (busy || sessionDone) return;
     const input = document.getElementById("userInput");
     const text  = input.value.trim();
+    // Email capture (first message)
+if (!userEmail) {
+  userEmail = text;
+  localStorage.setItem("userEmail", userEmail);
+
+  appendGrace("Thank you 💚 Now tell me — what’s been on your mind lately?");
+  return;
+}
     if (!text) return;
 
     // Hide quick replies after first message
@@ -503,6 +512,12 @@ What brings you here today?`;
     setUI(false);
 
     msgCount++;
+    // Free limit check (15 messages)
+if (msgCount > 15) {
+  appendGrace("You've reached your free limit 💚\n\nUnlock unlimited healing here:\n👉 https://healingwithgrace.co/products/grace-premium-monthly-access");
+  sessionDone = true;
+  return;
+}
     updateBadge();
     appendUser(text);
     history.push({ role: "user", content: text });
