@@ -468,6 +468,7 @@ BOUNDARIES:
   // ── State ─────────────────────────────────────────
   let history     = [];   // full conversation for API
   let userEmail = localStorage.getItem("userEmail") || "";
+  let isPremium = localStorage.getItem("isPremium") === "true";
   let msgCount    = 0;
   let busy        = false;
   let sessionDone = false;
@@ -513,7 +514,7 @@ if (!userEmail) {
 
     msgCount++;
     // Free limit check (15 messages)
-if (msgCount > 15) {
+if (!isPremium && msgCount > 15) {
   appendGrace("You've reached your free limit 💚\n\nUnlock unlimited healing here:\n👉 https://healingwithgrace.co/products/grace-premium-monthly-access");
   sessionDone = true;
   return;
@@ -523,14 +524,7 @@ if (msgCount > 15) {
     history.push({ role: "user", content: text });
 
     // Paywall check BEFORE calling API
-    if (msgCount >= MAX_FREE) {
-      sessionDone = true;
-      showTyping();
-      await sleep(900);
-      removeTyping();
-      showPaywall();
-      return;
-    }
+
 
     showTyping();
 
